@@ -1971,8 +1971,8 @@ const HB=3.1,HC=2.8,WALK=9; // 身長:盤 3.4・カットの画 3.0(74e)を、�
 const TS=20,BH=6,FTH=.28,PI=Math.PI,wrapA=a=>Math.atan2(Math.sin(a),Math.cos(a)),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),sm=p=>p*p*(3-2*p);
 // ---- 調整(⚙):値はこのブラウザに覚える ----
 // 輪郭線の初めの値は 80c §6(12/09 19:13 ユーザー「いったんデフォルト」)。まだ見比べるので、つまみで変えられるように残す
-const SDEF={card:170,K:260,Z:.75,fd:300,dist:580,pol:.61,video:1,vfps:12,vmax:3,ext:1,vres:2,
-  edge:1,edgeC:'#1f3133',edgeA:0,ol:1,olW:2.25,olC:'#94bcaf',olInk:0,olA:.85,olDW:.96,olDA:.96,olOff:0,olR:0,olIn:0,water:1,heroB:5.9,heroC:3.3,bx:-.06,by:.1,pre:1,yel:'#f7ab08',dotR:9,walkOn:1,startFx:1,gui:1,cloud:1,names:1,clearFx:1,bar:1,rev:1,ident:1,hudMask:1,rotK:1.5,rfS:.5,rfL:.3,rfC:'#eef0ea',bcX:.5,bcY:.34,hudOW:3,hudOC:'#ffffff',walkC:'#f8f3e8',grade:'bw'};
+const SDEF={card:256,K:260,Z:.75,fd:300,dist:370,pol:.61,video:1,vfps:12,vmax:3,ext:1,vres:2,
+  edge:1,edgeC:'#1f3133',edgeA:0,ol:1,olW:2.25,olC:'#94bcaf',olInk:0,olA:.85,olDW:.96,olDA:.96,olOff:0,olR:0,olIn:0,water:1,heroB:5.9,heroC:3.3,bx:-.02,by:.21,pre:1,yel:'#f7ab08',dotR:9,walkOn:1,startFx:1,gui:1,cloud:1,names:1,clearFx:1,bar:1,rev:1,ident:1,hudMask:1,rotK:1.5,rfS:.5,rfL:.3,rfC:'#eef0ea',bcX:.5,bcY:.34,hudOW:3,hudOC:'#ffffff',walkC:'#f8f3e8',grade:'bw'};
 let SET=Object.assign({},SDEF);try{Object.assign(SET,JSON.parse(localStorage.getItem('boardui2')||'{}'))}catch(_){}
 if(!SET._v5){SET._v5=1;SET.by=.1;SET.bcY=.34} // 12/10 22:41 ユーザー「盤と、盤のカット映像たちを今より画面上で高い位置に」(前の保存値は一度だけ上書き)
 if(!SET._v4){SET._v4=1;SET._v3=1;Object.assign(SET,{card:170,dist:580,pol:.61,heroB:5.9,heroC:3.3,bx:-.06,by:.1,bcX:.5,bcY:.34})} // 12/10 18:46 ユーザー「画面の見え方、デフォルトでこのくらいに」:送ってもらった ⚙ の画面のつまみの位置から読んだ値(前の保存値は一度だけ上書き)
@@ -1992,6 +1992,7 @@ function applySet(){if(typeof RFU!=='undefined'&&RFU){RFU.uRfS.value=+SET.rfS;RF
    else{i.type='checkbox';i.checked=!!SET[k];i.oninput=()=>{SET[k]=i.checked?1:0;applySet();save()}}el.append(l,i)}
  const b=document.createElement('button');b.type='button';b.textContent='最初の値に戻す';b.style.gridColumn='1/3';b.onclick=()=>{SET=Object.assign({},SDEF);dist=SET.dist;pol=SET.pol;for(const [k,,ty] of SUI){if(k==='h')continue;const i=$('s_'+k);if(ty==='c')i.checked=!!SET[k];else i.value=SET[k]}vSize();applySet();save()};el.append(b)}
 // 12/11 design/90 ★:見本を流す盤(board.html?sheet=<id>)。シートの中の窓で、台本(sheets.js)どおりに自動で動かす。ボタン・操作欄・スタート演出・雲の晴れる動きは出さず、手では動かせない。⚙ の値は読むだけで、書きかえない
+if(!SET._v6){SET._v6=1;Object.assign(SET,{card:256,dist:370,bx:-.02,by:.21})} // 12/11 13:38 ユーザー「盤面の設定をこの値に。変えたのは札の大きさ、カメラの距離、盤の中心の位置」:送ってもらった ⚙ の画面のつまみの位置から読んだ値(前の保存値は一度だけ上書き)
 // 12/11 09:41 ユーザー「発表場所のノートPCだとページが重たくてカクカク」:軽いモード(board.html?lite=1、もっと軽く=2)。入口(play.html)の「画質」で選ぶ。⚙ の値は書きかえない(保存しない)
 // 1:画面の細かさを等倍に・ふちのなめらか処理なし・影を粗く(1024、ぼかしなし)・札の映像を等倍/毎秒8コマ/1コマ1枚・外形線/雲/主人公を線の手前に出す処理/浮いている札のまわりの空間 を切る
 // 2:さらに、画面の細かさを 0.75 倍・影なし・札の映像 毎秒6コマ・スタート演出なし
@@ -2001,7 +2002,7 @@ function applySet(){if(typeof RFU!=='undefined'&&RFU){RFU.uRfS.value=+SET.rfS;RF
 const LITE=(()=>{try{return Math.max(0,Math.min(4,+new URLSearchParams(location.search).get('lite')||0))}catch(_){return 0}})();
 if(LITE){Object.assign(SET,{vres:1,vfps:LITE>1?6:8,vmax:1,ol:0,cloud:0,hudMask:0,ext:0});if(LITE>1)SET.startFx=0;if(LITE>2)Object.assign(SET,{vfps:LITE>3?12:4,hudOW:0,water:0})}
 const SHEET=(()=>{let id=null;try{id=new URLSearchParams(location.search).get('sheet')}catch(_){}const d=id&&window.SHEETS&&window.SHEETS[id];return d&&d.script?{id,d,opt:d.opt||{},i:0,w:0,base:0,mv:null,pl:0}:null})();
-if(SHEET){SET.gui=0;SET.startFx=0;SET.rev=0;SET.dist=Math.round(SET.dist*.6);SET.fd=Math.round(SET.fd*.72);SET.by=.24;SET.bcY=.18;SET.bcX=.5+(170+48)/Math.max(480,innerWidth||960); /* 12/11 02:32 ユーザー:上映される札が画面の横の真ん中(左の札の場所=流れる場所を真ん中に、次の枠はその右) */ /* 12/11 02:08 ユーザー:上のタイムラインなし・区画は画面の下側・札は「家に戻る」なしの2枚を画面の上側に(2枚の真ん中が画面の真ん中) */ /* 12/11 01:39 ユーザー「シート内で、盤の区画と浮動区画は大きめに」:カメラを近づける(盤 ×0.6、浮いている区画 ×0.72) */document.body.classList.add('sheet')}
+if(SHEET){SET.gui=0;SET.startFx=0;SET.rev=0;SET.dist=348;SET.bx=-.06;SET.card=170;SET.fd=Math.round(SET.fd*.72);SET.by=.24;SET.bcY=.18;SET.bcX=.5+(170+48)/Math.max(480,innerWidth||960); /* 12/11 02:32 ユーザー:上映される札が画面の横の真ん中(左の札の場所=流れる場所を真ん中に、次の枠はその右) */ /* 12/11 02:08 ユーザー:上のタイムラインなし・区画は画面の下側・札は「家に戻る」なしの2枚を画面の上側に(2枚の真ん中が画面の真ん中) */ /* 12/11 01:39 ユーザー「シート内で、盤の区画と浮動区画は大きめに」:カメラを近づける(盤 ×0.6、浮いている区画 ×0.72) */document.body.classList.add('sheet')}
 // 12/11 04:47 ユーザー「画面上のバーは見えなくできるように」:H キーで上の操作欄を出す・隠す(⚙ にも同じ切りかえ)。?bar=0 で開くと、隠して始まる(保存はしない)
 // 遊ぶ用の入口(play.html)から開かれた時:board.html?play=1&stage=番号。上の操作欄を隠し、ステージは「はじめての2枚」を先頭にした順。ステージが替わるたびに入口へ知らせ、「メニューに戻る」は入口へ戻る
 const PLAY=(()=>{try{const q=new URLSearchParams(location.search);return q.get('play')==='1'?{stage:Math.max(0,+q.get('stage')||0)}:null}catch(_){return null}})();
@@ -2347,7 +2348,7 @@ function clearStart(){const seq=[HOME,...placed].filter(T=>T&&T.cx);if(seq.lengt
   for(let i=0;i<=NS;i++){uv.set([i/NS*reps,0,i/NS*reps,1],i*4);if(i<NS){const a=i*2;idx.push(a,a+2,a+1,a+1,a+2,a+3)}}
   geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setAttribute('uv',new THREE.BufferAttribute(uv,2));geo.setIndex(idx);
   const m1=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:tex,side:THREE.FrontSide,alphaTest:.5,toneMapped:false})),m2=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:tex,side:THREE.BackSide,alphaTest:.5,color:'#8d8a84',toneMapped:false}));
-  m1.frustumCulled=m2.frustumCulled=false;xgrp.add(m1,m2);XS={seq,n,L,NS,cv:cvx,cx:cvx.getContext('2d'),tex,geo,m1,m2};XC.on=true;XC.t0=performance.now()/1000;XC.end=0;XC.mode='show';XC.mk=0;XC.mt=XC.t0;XC.pt=-1;XC.lt=0;xui.style.display='';xuiSet()}
+  m1.frustumCulled=m2.frustumCulled=false;xgrp.add(m1,m2);XS={seq,mon:HIN&&HIN.cx?seq.concat([HIN]):seq /* 12/11 13:56 ユーザー:モニタでは最後に「家に戻る」の映像も流す(帯は今までどおり) */,n,L,NS,cv:cvx,cx:cvx.getContext('2d'),tex,geo,m1,m2};XC.on=true;XC.t0=performance.now()/1000;XC.end=0;XC.mode='show';XC.mk=0;XC.mt=XC.t0;XC.pt=-1;XC.lt=0;xui.style.display='';xuiSet()}
 function clearEnd(){if(XC.on&&!XC.end){XC.end=performance.now()/1000;xui.style.display='none';xmon.style.display='none'}}
 const xmon=document.createElement('canvas');xmon.width=660;xmon.height=480;xmon.style.cssText='position:absolute;left:50%;transform:translateX(-50%);pointer-events:none;z-index:20;display:none;border-radius:6px;box-shadow:0 10px 28px #0004';hudEl.parentNode.appendChild(xmon);const xmx=xmon.getContext('2d');
 const xui=document.createElement('div');xui.style.cssText='position:absolute;left:0;right:0;bottom:4%;display:none;z-index:21;text-align:center;pointer-events:none;font-family:"Zen Kaku Gothic New",system-ui,sans-serif;color:#1f3133';
@@ -2361,7 +2362,7 @@ xui.addEventListener('click',ev=>{const a=ev.target.dataset&&ev.target.dataset.a
     else if(a==='menu'&&PLAY&&parent!==window)setTimeout(()=>toShell({play:'menu'}),520);
     else{const m=document.createElement('div');m.textContent=a==='next'?'(仮)これが最後のステージです':'(仮)メニューは、まだありません';m.style.cssText='position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);z-index:22;background:#1f3133;color:#efe6d2;padding:10px 18px;border-radius:4px;pointer-events:none';hudEl.parentNode.appendChild(m);setTimeout(()=>m.remove(),1600)}}});
 // モニター:できあがった映像(家→…→最後のカット)を、映写機の黒をはさんで続けて流す
-function monDraw(e){const {seq}=XS,blk=.12,lens=seq.map(T=>clipDur(T)),tot=lens.reduce((a,b)=>a+b,0),tt=((e%tot)+tot)%tot;
+function monDraw(e){const seq=XS.mon||XS.seq,blk=.12,lens=seq.map(T=>clipDur(T)),tot=lens.reduce((a,b)=>a+b,0),tt=((e%tot)+tot)%tot;
   let i=0,acc=0;while(i<seq.length-1&&tt>=acc+lens[i]){acc+=lens[i];i++}const per=lens[i],lt=tt-acc,T=seq[i];
   const w=xmon.width,h=xmon.height,bz=18;xmx.fillStyle='#1b1411';xmx.fillRect(0,0,w,h);
   if(lt<blk*.5||lt>per-blk*.5){xmx.fillStyle='#0b0807';xmx.fillRect(bz,bz,w-2*bz,h-2*bz-26)}else{try{vShot(T,lt)}catch(_){}xmx.drawImage(T.cx.canvas,bz,bz,w-2*bz,h-2*bz-26)}
@@ -2530,7 +2531,7 @@ function relayout(){const {res,done}=solveAll(order());if(SHEET&&SHEET.gapN!=nul
   for(const [k,G] of GAPS)if(!want.has(k)){cscene.remove(G.g);GAPS.delete(k)}
   for(const [k,e] of want)if(!GAPS.has(k)){const g=mkGapCut(e[6],e[2]===e[3]?e[2]:e[3]);g.userData.t0=performance.now()/1000;g.position.set(e[0]*TS,-BH*.85,-e[1]*TS);cscene.add(g);GAPS.set(k,{g,y:-BH*.85,t0:performance.now()/1000})}
   const gh=!(SHEET&&SHEET.opt.ghost===false)&&!res.closed&&res.tiles.ghost&&(done||res.tiles.ghost.open)?res.tiles.ghost:null;if(GHOST&&!gh&&!(MEETP&&res.closed)){cscene.remove(GHOST.g);GHOST=null}
-  if(gh){if(!GHOST){GHOST={g:mkGhost()};cscene.add(GHOST.g)}const c=gh.cells||[gh.entry],f=c[0],th=(gh.h||0)*PI/2,o=SRC.home.off;GHOST.f=f;GHOST.open=!!gh.open;const nx=f[0]*TS+o[0]*Math.cos(th)+o[1]*Math.sin(th),nz=-f[1]*TS-o[0]*Math.sin(th)+o[1]*Math.cos(th);if(!GHOST.tp){GHOST.g.position.x=nx;GHOST.g.position.z=nz;GHOST.g.rotation.y=th}GHOST.tp=[nx,nz,th];
+  if(gh){if(!GHOST){GHOST={g:mkGhost()};cscene.add(GHOST.g)}const c=gh.cells||[gh.entry],f=c[0],th=((gh.h||0)-(gh.hReq||0))*PI/2 /* 12/11 13:49 ユーザー:家の向きは「決まりの向き(hReq)からのずれ」で回す。車道を渡って帰るステージは決まりの向きが北(1)なので、前は合っていても 90°回って見えていた */,o=SRC.home.off;GHOST.f=f;GHOST.open=!!gh.open;const nx=f[0]*TS+o[0]*Math.cos(th)+o[1]*Math.sin(th),nz=-f[1]*TS-o[0]*Math.sin(th)+o[1]*Math.cos(th);if(!GHOST.tp){GHOST.g.position.x=nx;GHOST.g.position.z=nz;GHOST.g.rotation.y=th}GHOST.tp=[nx,nz,th];
     // design/95 §2:カードを1枚置くたび、2つ目の家は、置いたカットの出口の区画から、入ってきた向きのまままっすぐ伸び(0.34 秒)、出口の区画を軸に曲がる向きへ折れて(0.56 秒)今の置き場所に着く
     GHOST.fold=null;if(MEETP&&gh.open){const lp=res.tiles.placed[res.tiles.placed.length-1];if(lp&&!lp.jump&&!lp.clock&&lp.cut&&lp.cut.length&&!res.tiles.bus&&SR.DIRS[lp.h]&&SR.DIRS[lp.hOut]){const fi=SR.DIRS[lp.h],fo=SR.DIRS[lp.hOut],cr=fi[0]*fo[1]-fi[1]*fo[0],dt=fi[0]*fo[0]+fi[1]*fo[1];
         GHOST.fold={t0:null,a:.34,b:dt===1?0:.56,pv:lp.exit.slice(0,2),fi,ang:dt===1?0:dt===-1?PI:cr>0?PI/2:-PI/2,d:(gh.n||0)+1,th}}}} // 2つ目の家は、置き場所が変わるとなめらかに動く(12/09 23:54 ユーザー)
@@ -2948,6 +2949,8 @@ function hud(t){document.body.classList.toggle('nonames',!SET.names);document.bo
   const vstep=1/Math.max(1,SET.vfps),due=[];
   // 盤の札は一度に1枚だけ流す:次の札が流れ始めたら、前の札は止めて暗くする(12/10 18:01 ユーザー:「家に戻る」が流れ続ける)。連続再生・近づけている間も、関係ない盤の札は流さない
   if(BH1.trig)for(const X of all)if(X!==BH1.trig.T&&X.layer==='b')X._bp=null;if(sq!=null)for(const X of all)if(X.layer==='b'&&X!==JP&&X!==JD)X._bp=null;
+  /* 12/11 13:56 ユーザー:札を近づけて2つの映像が並んでいる間は、同時でなく交互に流す(前のカットを頭から終わりまで → つかんでいる札を頭から終わりまで → くり返し)。待っている方は止めて暗く */
+  let ALT=null;if(sq==null&&JP&&JD&&SET.video){let A=hud.alt;if(!A||A.P!==JP||A.D!==JD){A=hud.alt={P:JP,D:JD,k:0,dp:clipDur(JP),dd:clipDur(JD)};JP.vt=-JP.off;JP._dAt=0}{const X=A.k?JD:JP;if(X.vt+X.off>=(A.k?A.dd:A.dp)){A.k^=1;const Y=A.k?JD:JP;Y.vt=-Y.off;Y._dAt=0}} /* 交代は「流れた映像の時間」で数える(重い PC でも、映像が終わりまで流れてから交代する) */ALT=A}else hud.alt=null;
   for(const T of all){const [x,y,w]=T._r,el=T.card,on=vis(T);el.style.display=on?'':'none';
     el.style.left=(x+T._dx)+'px';el.style.top=(y+T._dy)+'px';el.style.width=w+'px';el.style.zIndex=T._bk>.02?9:(T===JP||T===JD)?7:T===D?3:T._fix?6:(T.st==='float'?2:1);el.style.cursor=T===BIG?'zoom-out':'zoom-in';
     el.style.opacity=sq!=null&&T===JP?opP:(hud.fd&&hud.fd.T===T&&T._fix?sm(clamp((t-hud.fd.t0)/.6,0,1)):1);
@@ -2956,12 +2959,12 @@ function hud(t){document.body.classList.toggle('nonames',!SET.names);document.bo
     {let bk=0;if(sq!=null&&(T===JP||T===JD)){const u=sq-A1;bk=u<-.05||u>.16?0:Math.min(1,(u+.05)/.02,(.16-u)/.03)}el.querySelector('.fbk').style.opacity=bk}
     // 再生中のカットのとなりの札は、外側へ行くほど透明に(札の幅の半分で透明になり切る)
     {let m=0,dir='right';if(sq!=null){const mi=sm(clamp(sq/.35,0,1));if(T===JD)m=(1-shf)*mi;if(T===JP){m=shf*mi;dir='left'}}const g=m>0?`linear-gradient(to ${dir},#000 0%,rgba(0,0,0,${(1-m).toFixed(3)}) 50%)`:'';el.style.maskImage=el.style.webkitMaskImage=g}
-    let play=!!SET.video;if(sq!=null&&SET.video){if(T===JP)play=sq>=SQ.a&&sq<A1;if(T===JD)play=sq>=A1}
+    let play=!!SET.video;if(sq!=null&&SET.video){if(T===JP)play=sq>=SQ.a&&sq<A1;if(T===JD)play=sq>=A1}if(ALT&&(T===JP||T===JD))play=(T===JP)===(ALT.k===0);
     const bsync=(sq==null||T.hin||(T!==JP&&T!==JD))&&T!==JP&&T.layer!=='f'&&T!==BIG; // 盤の札は、盤の主人公の時刻で流す(近づけている間の最新の札は、自分の時刻でくり返す)
     // 盤の札:盤の主人公がそのカットの範囲の時刻に入った所で、その時刻から映像を自分の速さで流す(盤の主人公とは連動させない。12/09 23:04 ユーザー)。流し終わったら止めて暗く
     if(bsync){play=false;if(BH1.trig&&BH1.trig.T===T){const C=T.S.cam;T.vt=tvForTt(T,BH1.trig.tt)-T.off;T._bp={rem:C&&C.clip?Math.max(.1,C.clip.end-BH1.trig.tt):clipDur(T)};BH1.trig=null}
       if(T._bp){play=true;T._bp.rem-=Math.min(.05,t-(T._vl||t));if(T._bp.rem<=0)T._bp=null}}
-    el.style.filter=bsync&&T.layer!=='f'&&!T._bp?'brightness(.42) saturate(.6)':'';
+    el.style.filter=bsync&&T.layer!=='f'&&!T._bp?'brightness(.42) saturate(.6)':(ALT&&(T===JP||T===JD)&&!play?'brightness(.55) saturate(.7)':'');
     const dtv=Math.min(.05,t-(T._vl||t));T._vl=t;if(play)T.vt+=dtv;
     const tv=T.vt+T.off;T._tv=tv;{const pl=DM&&DM.play&&DM.play.T===T?DM.play:null;walkStep(T,DM?(pl?pl.tv:0):tv,true);if(DM&&T.walker)T.walker.team.group.visible=!!pl} /* 見本:区画の上の主人公は、枠でそのカットが流れている間だけ、同じ時刻で歩く */if(T.walker){const tg=T.walker.team;if(T.layer!=='f')tg.group.visible=false;if(tg.o.height!==+SET.heroB){tg.o.height=+SET.heroB;tg.size()}} // 区画の上の主人公も、映像と同じ時刻で歩く(映像は前の札に寄せない。80c §3)
     const fl=T.layer==='f',live=bsync?(!!T._bp&&!!SET.video):play&&(sq!=null&&(T===JP||T===JD)?true:(!fl||T===grab||T===BIG));if(fl&&T._live&&!live)T._thumb=0;T._live=live;if(live)T.hv=(T.hv||0)+dtv;
@@ -3238,7 +3241,7 @@ window.__bd={st:()=>({ready:READY,fallback:FALLBACK,stage:ST&&ST.name,order:orde
   place:id=>{const T=TL.find(q=>isF(q)&&q.id===id);if(!T)return'no '+id;T.cand=candOf(T);if(!T.cand)return'つながらない';const s=slotScr(T);T.sx=s[0][0];T.sy=s[0][1];snap(T,performance.now()/1000);return order()},
   hold:(id,k,w)=>{const T=TL.find(q=>isF(q)&&q.id===id);if(!T)return'no';hold(T,T.sx,T.sy);const Q=partnerScr();if(!Q||!T.cand)return false;const q=Q[w==='card'?1:0]||Q[0],d=q.r*.7+q.r*2.2*(1-k);T.tx=q.x+d*.8;T.ty=q.y+d*.6;T.ox=T.oy=0;return true},
   drop:()=>{cutUp();return order()},undo:()=>{detachLast();return order()},stage:k=>{$('stage').value=k;setStage(k);return ST.name},top:v=>setTop(v),big:id=>{BIG=[HOME,...TL].find(T=>T.id===id)||null},cam:(a,p,d)=>{az=a;pol=p;dist=d},stages:()=>TSTAGES.map(s=>s.name),closing:()=>{SR.setStage(ST);return SR.tEnumerate(ST.hand).closing}};
-window.__bdI=()=>({SHEET,get IDM(){return IDM},get GHOST(){return GHOST},XC,get XS(){return XS},clearStart,get TW(){return TW},linkOf,get PAUSED(){return PAUSED},step:(n,d)=>{if(!window.__man)window.__man=performance.now();for(let i=0;i<n;i++){window.__man+=d||40;tick(window.__man)}},get SEQ(){return SEQ},get grab(){return grab},snap:()=>{draw();return cv.toDataURL("image/png")},az:()=>az,get RHOLD(){return RHOLD},RINGS,zebraUpdate,get ZEB(){return ZEB},ringCells,ringWants,CarLite:typeof CarLite!=='undefined'?CarLite:null,get HIN(){return HIN},get MEET(){return MEET},get GHOST(){return GHOST},RES,placed,tileTime,SET,TL,HOME,vr,vcam,fscene,cscene,THREE,vShot,R,fcam,cam,SRC,GAPS,BH1,PF,RCACHE,RINGS});
+window.__bdI=()=>({SHEET,get IDM(){return IDM},get GHOST(){return GHOST},XC,get XS(){return XS},clearStart,get TW(){return TW},linkOf,get PAUSED(){return PAUSED},step:(n,d)=>{if(!window.__man)window.__man=performance.now();for(let i=0;i<n;i++){window.__man+=d||40;tick(window.__man)}},get SEQ(){return SEQ},get grab(){return grab},hold:id=>{const T=TL.find(q=>isF(q)&&q.id===id);if(!T)return 0;T.cand=candOf(T);if(!T.cand)return 0;const sl=slotScr(T);T.tx=sl[0][0];T.ty=sl[0][1];T.st='drag';grab=T;return 1},get hudAlt(){return hud.alt},snap:()=>{draw();return cv.toDataURL("image/png")},az:()=>az,get RHOLD(){return RHOLD},RINGS,zebraUpdate,get ZEB(){return ZEB},ringCells,ringWants,CarLite:typeof CarLite!=='undefined'?CarLite:null,get HIN(){return HIN},get MEET(){return MEET},get GHOST(){return GHOST},RES,placed,tileTime,SET,TL,HOME,vr,vcam,fscene,cscene,THREE,vShot,R,fcam,cam,SRC,GAPS,BH1,PF,RCACHE,RINGS});
 size();waitSimp();
 </script>
 </body>
