@@ -2253,7 +2253,7 @@ const IMAT=new THREE.ShaderMaterial({uniforms:IU,transparent:true,side:THREE.Dou
   void main(){if(abs(vLX-uCut)>uHw)discard;float gk=pow(sin(3.14159*vK),.8),st=floor(gk*uS+.5)/uS;vec3 c=mix(vC,uCB,st*uG);
     float l=dot(normalize(vN),uSun);float tl=l>.5?1.:(l>.0?.82:.66);c*=tl;float a=uAl*mix(1.,.35,uHf*smoothstep(0.,uY1,vY));gl_FragColor=vec4(c,a);}`});
 function identClip(grp,planes){if(!grp||grp.userData.idc)return;grp.userData.idc=1;grp.traverse(m=>{if(!m.isMesh||!m.material)return;for(let q=m;q&&q!==grp;q=q.parent)if(q.name==='base'||q.name==='marks'||q.name==='extend'||q.name==='rampFill')return;
-    const one=o=>{if(o===RMAT||o===WMAT)return o;const n=o.clone();n.onBeforeCompile=o.onBeforeCompile;if(o.customProgramCacheKey)n.customProgramCacheKey=o.customProgramCacheKey;n.userData=o.userData;n.clippingPlanes=planes;n.clipIntersection=true;return n};
+    const one=o=>{if(o===RMAT||o===WMAT)return o;const n=o.clone();n.onBeforeCompile=o.onBeforeCompile;if(o.customProgramCacheKey)n.customProgramCacheKey=o.customProgramCacheKey;n.userData=o.userData;n.clippingPlanes=planes;n.clipIntersection=true;n.side=THREE.DoubleSide;return n}; // 12/11 13:14:切った家・塔は、壁の裏も描く(裏を描かないと、切り口から中が空っぽに見えて、建物が透けて見えた)
     m.material=Array.isArray(m.material)?m.material.map(one):one(m.material)})}
 function identBuild(){if(IDM){cscene.remove(IDM);IDM.geometry.dispose();IDM=null}if(!HOME||!HOME.in||FALLBACK)return;try{
   R.localClippingEnabled=true;identClip(HOME.in,IDP.A);HOME.g.updateMatrixWorld(true);const inv=HOME.g.matrixWorld.clone().invert(),body=[];
@@ -2292,14 +2292,15 @@ function identUpd(){const off=pl=>{pl[0].set(new THREE.Vector3(0,1,0),1e6)}; // 
   const box=IDM.userData.box,cut=(box.min.x+box.max.x)/2,cz=(box.min.z+box.max.z)/2,V=(x,y,z)=>new THREE.Vector3(x,y,z);
   const ax=th=>({ex:V(Math.cos(th),0,-Math.sin(th)),ez:V(Math.sin(th),0,Math.cos(th))}),ta=HOME.g.rotation.y,tb=GHOST.g.rotation.y,FA=ax(ta),FB=ax(tb);
   // 家を切る:最初の家は左半分(家の横の向きで、まん中より左)、2つ目の家は右半分を消す。範囲は、家の向きに合わせた家の壁の箱(回っていても同じ)
-  const setP=(pl,O,F,sg)=>{const ox=F.ex.dot(O),oz=F.ez.dot(O);pl[0].set(F.ex.clone().multiplyScalar(sg),-sg*(ox+cut));
+  const wq=(box.max.x-box.min.x)*.25,cutA=box.min.x+wq,cutB=box.max.x-wq; // 12/11 13:14:消すのは家の 1/4 だけにした(半分消すと、家が縮んで見えた)。最初の家は左の 1/4、2つ目の家は右の 1/4
+  const setP=(pl,O,F,sg)=>{const ox=F.ex.dot(O),oz=F.ez.dot(O),cut=sg>0?cutA:cutB;pl[0].set(F.ex.clone().multiplyScalar(sg),-sg*(ox+cut));
     if(sg>0)pl[1].set(F.ex.clone().negate(),ox+box.min.x-1);else pl[1].set(F.ex.clone(),-(ox+box.max.x+1));
     pl[2].set(F.ez.clone().negate(),oz+box.min.z-1);pl[3].set(F.ez.clone(),-(oz+box.max.z+1));pl[4].set(V(0,-1,0),-1e6);pl[5].set(V(0,-1,0),O.y+.25)};
   setP(IDP.A,A,FA,1);setP(IDP.B,B,FB,-1);
-  const piv=(O,F)=>V(O.x+F.ex.x*cut+F.ez.x*cz,0,O.z+F.ex.z*cut+F.ez.z*cz),S0=piv(A,FA),E0=piv(B,FB),dS=FA.ex.clone().negate(),dE=FB.ex.clone().negate();
+  const piv=(O,F,c)=>V(O.x+F.ex.x*c+F.ez.x*cz,0,O.z+F.ex.z*c+F.ez.z*cz),S0=piv(A,FA,cutA),E0=piv(B,FB,cutB),dS=FA.ex.clone().negate(),dE=FB.ex.clone().negate();
   const key=[S0.x,S0.z,E0.x,E0.z,ta,tb].map(v=>v.toFixed(1)).join(',')+'|'+order().join('>');if(IDM.userData.key!==key||!IDM.userData.rt){IDM.userData.key=key;IDM.userData.rt=identRoute(S0,dS,E0,dE)}
   const rt=IDM.userData.rt;if(!rt){IDM.visible=false;return}const {q,L,len}=rt,step=TS/3,n=clamp(Math.round(len/step),2,400),ig=IDM.geometry,o=ig.attributes.aOff.array,k=ig.attributes.aK.array,r=ig.attributes.aRot.array;let m=0;
-  for(let j=1;j<n&&m<400;j++){const d=len*j/n;let i=1;while(i<q.length-1&&L[i]<d)i++;const u=(d-L[i-1])/Math.max(1e-6,L[i]-L[i-1]),dx=q[i].x-q[i-1].x,dz=q[i].z-q[i-1].z,l=Math.hypot(dx,dz)||1;
+  for(let j=0;j<n&&m<400;j++){const d=len*(j+.5)/n; /* 切れ端は、道すじを n 等分したそれぞれのまん中に置く(両端の切れ端が、家の切り口にちょうど届く。前は切り口との間にすきまがあった) */let i=1;while(i<q.length-1&&L[i]<d)i++;const u=(d-L[i-1])/Math.max(1e-6,L[i]-L[i-1]),dx=q[i].x-q[i-1].x,dz=q[i].z-q[i-1].z,l=Math.hypot(dx,dz)||1;
     o[m*3]=q[i-1].x+dx*u;o[m*3+1]=A.y+(B.y-A.y)*(d/len);o[m*3+2]=q[i-1].z+dz*u;k[m]=d/len;r[m]=Math.atan2(dz/l,-dx/l);m++}
   ig.instanceCount=m;ig.attributes.aOff.needsUpdate=ig.attributes.aK.needsUpdate=ig.attributes.aRot.needsUpdate=true;
   IU.uCut.value=cut;IU.uCz.value=cz;IU.uHw.value=Math.max(.03,len/n*.5*1.3);IU.uY1.value=box.max.y}
